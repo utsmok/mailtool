@@ -340,6 +340,48 @@ class TestSearchEmailsFilterHandling:
         assert len(events) <= 3
 
 
+class TestMeetingStatusMapping:
+    """Regression: OlMeetingStatus 3 is Received (a live invitation), not
+    Canceled. Real enum: 0=NonMeeting, 1=Meeting, 3=Received, 5=Canceled,
+    7=ReceivedAndCanceled."""
+
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            (0, "NonMeeting"),
+            (1, "Meeting"),
+            (3, "Received"),
+            (5, "Canceled"),
+            (7, "ReceivedAndCanceled"),
+            (9, "Unknown"),
+        ],
+    )
+    def test_list_calendar_events_maps_meeting_status(self, raw, expected):
+        now = datetime.now()
+        item = make_appointment(
+            now + timedelta(days=1), now + timedelta(days=1, hours=1), "Status Probe"
+        )
+        item.MeetingStatus = raw
+        bridge, _ = make_bridge_with_calendar(FakeItems([item]))
+
+        events = bridge.list_calendar_events(days=7)
+
+        assert len(events) == 1
+        assert events[0]["meeting_status"] == expected
+
+    def test_get_appointment_maps_meeting_status(self):
+        item = make_appointment(
+            datetime(2026, 12, 1, 14, 0), datetime(2026, 12, 1, 15, 30), "Status Probe"
+        )
+        item.MeetingStatus = 3
+        bridge = OutlookBridge.__new__(OutlookBridge)  # skip COM __init__
+        bridge.get_item_by_id = lambda entry_id: item
+
+        result = bridge.get_appointment(item.EntryID)
+
+        assert result["meeting_status"] == "Received"
+
+
 # =============================================================================
 # _to_naive_datetime / _calendar_range_filter
 # =============================================================================

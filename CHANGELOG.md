@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.12.1] - 2026-11-30
+
+### Fixed
+
+- **`meeting_status` mislabeled every received meeting invitation as
+  `Canceled`.** The `OlMeetingStatus` map used `{0: NonMeeting, 1: Meeting,
+  2: Received, 3: Canceled}`, but the real Outlook enum is `0=olNonMeeting,
+  1=olMeeting, 3=olMeetingReceived, 5=olMeetingCanceled,
+  7=olMeetingReceivedAndCanceled` (values 2, 4, 6 do not exist). Every
+  live meeting the user was invited to (status 3) was reported as
+  `Canceled`, so `calendar` / `appointment` / MCP calendar output showed
+  busy invitations as free time; genuinely canceled meetings (5/7) came
+  out as `Unknown`. The map is now correct in both `list_calendar_events`
+  and `get_appointment` (`bridge.py`), and `AppointmentSummary.meeting_status`
+  documents the new `ReceivedAndCanceled` value.
 
 ## [0.12.0] - 2026-08-18
 

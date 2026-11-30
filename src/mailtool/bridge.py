@@ -953,13 +953,15 @@ class OutlookBridge:
                     5: "NotResponded",
                 }
 
-                # MeetingStatus: 0=Non-meeting, 1=Meeting, 2=Received, 3=Canceled
+                # OlMeetingStatus: 0=NonMeeting, 1=Meeting, 3=Received,
+                # 5=Canceled, 7=ReceivedAndCanceled (no values 2, 4, 6)
                 meeting_status = self._safe_get_attr(item, "MeetingStatus")
                 meeting_status_map = {
                     0: "NonMeeting",
                     1: "Meeting",
-                    2: "Received",
-                    3: "Canceled",
+                    3: "Received",
+                    5: "Canceled",
+                    7: "ReceivedAndCanceled",
                 }
 
                 event = {
@@ -1397,11 +1399,14 @@ class OutlookBridge:
                 meeting_status = (
                     item.MeetingStatus if hasattr(item, "MeetingStatus") else None
                 )
+                # OlMeetingStatus: 0=NonMeeting, 1=Meeting, 3=Received,
+                # 5=Canceled, 7=ReceivedAndCanceled (no values 2, 4, 6)
                 meeting_status_map = {
                     0: "NonMeeting",
                     1: "Meeting",
-                    2: "Received",
-                    3: "Canceled",
+                    3: "Received",
+                    5: "Canceled",
+                    7: "ReceivedAndCanceled",
                 }
 
                 return {
